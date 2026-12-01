@@ -1,9 +1,9 @@
 import Foundation
 @testable import PrivySDK
 
-/// In-memory `WalletApiRepository` test double. Only the wallet create, import and transfer members are
-/// stubbable today; every other member, and a stubbable member whose result is left `nil`,
-/// fatal-errors if a test exercises it.
+/// In-memory `WalletApiRepository` test double. Only the wallet create, import, transfer, get,
+/// update and getTransactions members are stubbable today; the `rpc` member, and a stubbable
+/// member whose result is left `nil`, fatal-errors if a test exercises it.
 internal final class TestWalletApiRepository: WalletApiRepository, @unchecked Sendable {
     internal var initImportResult: Result<WalletApiImportInitResponse, Error>?
     internal private(set) var initImportRequests: [(params: WalletApiImportInitRequest, token: String)] = []
@@ -39,16 +39,31 @@ internal final class TestWalletApiRepository: WalletApiRepository, @unchecked Se
         notStubbed("rpc")
     }
 
+    internal var getWalletResult: Result<WalletApiGetResponse, Error>?
+    internal private(set) var getWalletRequests: [(walletId: String, token: String)] = []
+
     internal func getWallet(walletId: String, token: String) async throws -> WalletApiGetResponse {
-        notStubbed("getWallet")
+        guard let getWalletResult else { notStubbed("getWallet") }
+        getWalletRequests.append((walletId, token))
+        return try getWalletResult.get()
     }
+
+    internal var updateWalletResult: Result<WalletApiUpdateWalletResponse, Error>?
+    internal private(set) var updateWalletRequests: [(walletId: String, params: WalletApiUpdateWalletRequest, token: String)] = []
 
     internal func updateWallet(walletId: String, params: WalletApiUpdateWalletRequest, token: String) async throws -> WalletApiUpdateWalletResponse {
-        notStubbed("updateWallet")
+        guard let updateWalletResult else { notStubbed("updateWallet") }
+        updateWalletRequests.append((walletId, params, token))
+        return try updateWalletResult.get()
     }
 
+    internal var getTransactionsResult: Result<WalletTransactionsResponse, Error>?
+    internal private(set) var getTransactionsRequests: [(walletId: String, params: GetTransactionsParams, token: String)] = []
+
     internal func getTransactions(walletId: String, params: GetTransactionsParams, token: String) async throws -> WalletTransactionsResponse {
-        notStubbed("getTransactions")
+        guard let getTransactionsResult else { notStubbed("getTransactions") }
+        getTransactionsRequests.append((walletId, params, token))
+        return try getTransactionsResult.get()
     }
 
     internal var getActionResult: Result<WalletApiActionResponse, Error>?

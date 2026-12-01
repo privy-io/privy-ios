@@ -100,7 +100,12 @@ extension PrivyIFrameManagerImpl {
         // Safe to load asynchronously: loadedStateHandler is already in .loading state,
         // so all webview requests will await completion via awaitLoaded() before executing.
         Task {
-            try? await loadIFrameUrl(config: config)
+            do {
+                try await loadIFrameUrl(config: config)
+            } catch {
+                logger.logInternal(level: .verbose, message: "Failed to prepare embedded wallet webview: \(error.localizedDescription)")
+                loadedStateHandler.setFailed()
+            }
         }
 
         return newWebview
@@ -215,7 +220,7 @@ extension PrivyIFrameManagerImpl {
 
     private func evaluateJavaScript(_ script: String) async throws {
         // Wait for webview to be loaded before evaluating JavaScript
-        await loadedStateHandler.awaitLoaded()
+        try await loadedStateHandler.awaitLoaded()
 
         try await getWebView().evaluateJavaScript(script)
     }
@@ -224,6 +229,35 @@ extension PrivyIFrameManagerImpl {
 // MARK: - WKNavigationDelegate (listens for webview loaded state and handles webview process termination)
 
 extension PrivyIFrameManagerImpl: WKNavigationDelegate {
+    internal func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationAction: WKNavigationAction,
+        decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void
+    ) {
+        guard let targetFrame = navigationAction.targetFrame else {
+            // Do not allow popup/new-window navigations to escape the hidden wallet webview.
+            decisionHandler(.cancel)
+            return
+        }
+
+        if targetFrame.isMainFrame {
+            guard isTrustedWalletURL(navigationAction.request.url) else {
+                logger.logInternal(level: .verbose, message: "Blocked embedded wallet navigation to an untrusted origin")
+                decisionHandler(.cancel)
+                return
+            }
+
+            loadedStateHandler.setLoading()
+        } else if navigationAction.request.url?.scheme?.lowercased() != "https" {
+            // Keep subframes from loading active content over an insecure scheme. Messages from
+            // subframes are rejected separately, even when their URL is HTTPS.
+            decisionHandler(.cancel)
+            return
+        }
+
+        decisionHandler(.allow)
+    }
+
     internal func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         logger.verbose("Started loading webview")
     }
@@ -231,23 +265,25 @@ extension PrivyIFrameManagerImpl: WKNavigationDelegate {
     internal func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         logger.verbose("Finished loading webview")
 
-        self.loadedStateHandler.setLoaded()
+        if isTrustedWalletURL(webView.url) {
+            loadedStateHandler.setLoaded()
+        } else {
+            loadedStateHandler.setFailed()
+        }
     }
 
     internal func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         logger.verbose("Failed to load webview with error: \(error.localizedDescription)")
 
-        // This should never actually happen since we know we are loading a valid webpage, but notify load state handler
-        // just in case to unblock any caller who is awaiting loaded
-        self.loadedStateHandler.setLoaded()
+        // Fail closed: waiting requests must not dispatch secrets into a page that failed to load.
+        self.loadedStateHandler.setFailed()
     }
 
     internal func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         logger.verbose("Webview failed navigation: \(error.localizedDescription)")
 
-        // This should never actually happen since we know we are loading a valid webpage, but notify load state handler
-        // just in case to unblock any caller who is awaiting loaded
-        self.loadedStateHandler.setLoaded()
+        // Fail closed: waiting requests must not dispatch secrets into a page that failed to load.
+        self.loadedStateHandler.setFailed()
     }
 
     internal func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -270,8 +306,26 @@ extension PrivyIFrameManagerImpl: WKScriptMessageHandler {
         _ userContentController: WKUserContentController,
         didReceive message: WKScriptMessage
     ) {
+        let origin = message.frameInfo.securityOrigin
+        guard message.frameInfo.isMainFrame,
+              EmbeddedWalletOriginPolicy.matches(
+                  scheme: origin.`protocol`,
+                  host: origin.host,
+                  port: origin.port == 0 ? nil : origin.port,
+                  baseURL: config.baseUrl
+              )
+        else {
+            logger.logInternal(level: .verbose, message: "Ignored embedded wallet message from an untrusted frame or origin")
+            return
+        }
+
         // Handle the message internally
         handleMessage(message)
+    }
+
+    private func isTrustedWalletURL(_ url: URL?) -> Bool {
+        guard let url else { return false }
+        return EmbeddedWalletOriginPolicy.matches(url: url, baseURL: config.baseUrl)
     }
 
     private func handleMessage(_ message: WKScriptMessage) {
@@ -314,5 +368,38 @@ extension PrivyIFrameManagerImpl: WKScriptMessageHandler {
         let regex = /.*"id":"(?<uniqueId>[a-z0-9-]+)".*/
         guard let result = str.wholeMatch(of: regex) else { return nil }
         return result.output.uniqueId.lowercased()
+    }
+}
+
+/// Origin checks shared by the navigation delegate and the native message bridge.
+internal enum EmbeddedWalletOriginPolicy {
+    internal static func matches(url: URL, baseURL: String) -> Bool {
+        guard let baseURL = URL(string: baseURL) else { return false }
+        return matches(
+            scheme: url.scheme ?? "",
+            host: url.host ?? "",
+            port: url.port,
+            baseURL: baseURL
+        )
+    }
+
+    internal static func matches(scheme: String, host: String, port: Int?, baseURL: String) -> Bool {
+        guard let baseURL = URL(string: baseURL) else { return false }
+        return matches(scheme: scheme, host: host, port: port, baseURL: baseURL)
+    }
+
+    private static func matches(scheme: String, host: String, port: Int?, baseURL: URL) -> Bool {
+        guard let expectedScheme = baseURL.scheme?.lowercased(),
+              let expectedHost = baseURL.host?.lowercased(),
+              expectedScheme == "https",
+              scheme.lowercased() == expectedScheme,
+              host.lowercased() == expectedHost
+        else {
+            return false
+        }
+
+        let expectedPort = baseURL.port ?? 443
+        let actualPort = port ?? 443
+        return actualPort == expectedPort
     }
 }

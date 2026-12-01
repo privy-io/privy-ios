@@ -142,7 +142,7 @@ internal final class AnyJSONTests: XCTestCase {
             "name": "Ether Mail",
             "version": "1",
             "chainId": 1,
-            "verifyingContract": "0x1111111111111111111111111111111111111111"
+            "verifyingContract": "0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC"
           },
           "types": {
             "EIP712Domain": [
@@ -163,8 +163,8 @@ internal final class AnyJSONTests: XCTestCase {
           },
           "primaryType": "Mail",
           "message": {
-            "from": {"name": "Cow", "wallet": "0x1234567890abcdef1234567890abcdef12345678"},
-            "to": {"name": "Bob", "wallet": "0x1234567890123456789012345678901234567891"},
+            "from": {"name": "Cow", "wallet": "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826"},
+            "to": {"name": "Bob", "wallet": "0xbBbBBBBbbBBBbbbBbbBbbbbBBbBbbbbBbBbbBBbB"},
             "contents": "Hello, Bob!"
           }
         }

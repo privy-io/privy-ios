@@ -416,19 +416,3 @@ internal final class WalletTransferServiceTests: PrivyTestCase {
         )
     }
 }
-
-private struct TestEmbeddedWallet: EmbeddedWallet {
-    let id: String?
-    let recoveryMethod: String?
-    let address = "0x1111111111111111111111111111111111111111"
-    let hdWalletIndex = 0
-    let chainType = ChainType.ethereum
-    let imported = false
-
-    func addSigners(_ signers: [SignerInput]) async throws {}
-    func removeSigner(signerId: String) async throws {}
-    func removeAllSigners() async throws {}
-    func getTransactions(_ params: GetTransactionsParams) async throws -> TransactionsPage { fatalError("unused") }
-    func transfer(_ params: TransferParams) async throws -> TransferAction { fatalError("unused") }
-    func getTransferAction(_ actionId: String) async throws -> TransferAction { fatalError("unused") }
-}

@@ -6,37 +6,42 @@ internal import FactoryKit
 internal final class WebViewLoadedStateHandler: Sendable {
     private let logger: Logger = resolve(\PrivyContainer.logger)
 
-    // Value subject that holds the value of WebView loaded state
-    private let isLoadedSubject = CurrentValueSubject<Bool, Never>(true)
+    private enum State: Sendable {
+        case loading
+        case loaded
+        case failed
+    }
+
+    private let stateSubject = CurrentValueSubject<State, Never>(.loading)
 
     internal func setLoading() {
         logger.verbose("Setting webview load state to loading")
-        isLoadedSubject.send(false)
+        stateSubject.send(.loading)
     }
 
     internal func setLoaded() {
         logger.verbose("Setting webview load state to loaded")
-        isLoadedSubject.send(true)
+        stateSubject.send(.loaded)
     }
 
-    internal func awaitLoaded() async {
-        // If loaded is already true, immediately return
-        if isLoaded() {
-            return
-        }
+    internal func setFailed() {
+        logger.verbose("Setting webview load state to failed")
+        stateSubject.send(.failed)
+    }
 
-        logger.verbose("Webview isn't loaded yet, waiting...")
+    internal func awaitLoaded() async throws {
+        logger.verbose("Awaiting trusted webview load")
 
-        // If not, wait until isLoadedSubject fires true, then return
-        for await isLoaded in isLoadedSubject.values {
-            if isLoaded {
+        for await state in stateSubject.values {
+            switch state {
+            case .loaded:
                 logger.verbose("Webview had loaded, continuing.")
                 return
+            case .failed:
+                throw PrivyError(.initializationFailed)
+            case .loading:
+                continue
             }
         }
-    }
-
-    internal func isLoaded() -> Bool {
-        return isLoadedSubject.value
     }
 }
