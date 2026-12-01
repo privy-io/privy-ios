@@ -38921,7 +38921,7 @@
     {
       "filePath": "\/Users\/runner\/work\/ios-headless-sdk\/ios-headless-sdk\/PrivySDK\/Core\/Public\/Privy\/PrivyIFrameWrapper.swift",
       "kind": "IntegerLiteral",
-      "offset": 4797,
+      "offset": 5037,
       "length": 2,
       "value": "15"
     },
@@ -39043,13 +39043,6 @@
       "offset": 11890,
       "length": 5,
       "value": "false"
-    },
-    {
-      "filePath": "\/Users\/runner\/work\/ios-headless-sdk\/ios-headless-sdk\/PrivySDK\/Core\/Public\/Privy\/WebViewLoadedStateHandler.swift",
-      "kind": "BooleanLiteral",
-      "offset": 434,
-      "length": 4,
-      "value": "true"
     },
     {
       "filePath": "\/Users\/runner\/work\/ios-headless-sdk\/ios-headless-sdk\/PrivySDK\/Core\/Public\/Types\/Networking\/AuthResponse.swift",

@@ -14,11 +14,11 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		JadjpZc7L3F5hDr7nRst79EyVxY=
+		+YK2JMiVATsqfvWoijq4Z13o8OA=
 		</data>
 		<key>Modules/PrivySDK.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
-		8QAOtpSzkvKpaYXZTTv+16tbRp4=
+		OsaINbhIfwRaauRBbb/I7ssh23k=
 		</data>
 		<key>Modules/PrivySDK.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
@@ -34,11 +34,11 @@
 		</data>
 		<key>Modules/PrivySDK.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		ua10sstBkF3Ug/caJ8K8fRb56zQ=
+		Tap4W4UsXng5UJ0lItG9wnoXJ7Q=
 		</data>
 		<key>Modules/PrivySDK.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
-		8QAOtpSzkvKpaYXZTTv+16tbRp4=
+		OsaINbhIfwRaauRBbb/I7ssh23k=
 		</data>
 		<key>Modules/PrivySDK.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
@@ -54,7 +54,7 @@
 		</data>
 		<key>Modules/PrivySDK.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		xdQnmlVy3xLxkPsIRpkmu7Lb9Q0=
+		ubQ2PhWIAVPw1hdK+B3NZz2ep0g=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -89,7 +89,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			9qQmGojMntzOC7PHh09L8rUd9+IykEEVUPUUIrm9NYA=
+			XBqsMkjdQjghTkyRHPiJzFXirAcRFyqMmqxMidPrj5M=
 			</data>
 		</dict>
 		<key>Modules/PrivySDK.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
@@ -117,14 +117,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			NAO2zsxr3xjO9aYJjOSDG/VhQo+NEM9FauMyX5yUlLo=
+			0ACCIJ0oN93DIlQMRB+aEFz81uWgUmfj1AhayPuJX4E=
 			</data>
 		</dict>
 		<key>Modules/PrivySDK.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			9qQmGojMntzOC7PHh09L8rUd9+IykEEVUPUUIrm9NYA=
+			XBqsMkjdQjghTkyRHPiJzFXirAcRFyqMmqxMidPrj5M=
 			</data>
 		</dict>
 		<key>Modules/PrivySDK.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
@@ -152,7 +152,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			CN4Aawr52CC37tHLl9wMG9ijnAsMZcTNzQVmMHLCUiA=
+			zgVHpsvowjkQFe4/pzI4glWaIb32fz+/iCb0e0z36l4=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
