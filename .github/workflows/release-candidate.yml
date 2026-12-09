@@ -1,0 +1,30 @@
+name: Check release candidate
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize, ready_for_review, converted_to_draft]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: node --test .github/scripts/release.test.mjs
+  candidate:
+    name: Validate release candidate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Check release PR
+        if: >-
+          startsWith(github.head_ref, 'release/update-') || startsWith(github.event.pull_request.title, 'chore: release ')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/release.mjs check
