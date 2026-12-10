@@ -330,6 +330,7 @@ public protocol PrivyBreadcrumbHandler : Swift::Sendable {
   @available(*, deprecated, message: "Use setConfig(platform:sdkVersion:) instead. Will be removed in a future major release.")
   public static func setConfig(config: [Swift::String : Swift::String])
   @_spi(PrivyFlutterBridge) public static func setConfig(platform: Swift::String, sdkVersion: Swift::String)
+  @_spi(PrivyFlutterBridge) public static func setConfig(platform: Swift::String, sdkVersion: Swift::String, analyticsProperties: [Swift::String : Swift::String])
   @objc deinit
 }
 public enum PrivyLogLevel : Swift::Comparable, Swift::Sendable {
